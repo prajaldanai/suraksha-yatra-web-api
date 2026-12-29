@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+/* Fonts are loaded in app/layout.tsx. "inline" lets a token use another CSS variable. */
+@theme inline {
+  --font-sans: var(--font-public-sans);
+  --font-display: var(--font-bricolage);
+  --font-nepali: var(--font-devanagari);
+}
+
+/* Brand colours. Each one creates classes such as bg-asphalt or text-marigold. */
+@theme {
+  --color-asphalt: #17212b; /* main text and dark surfaces */
+  --color-slate: #526170; /* secondary text */
+  --color-line: #cfc9bd; /* input borders */
+  --color-snow: #f7f5f0; /* page background */
+  --color-marigold: #f2b01e; /* main action */
+  --color-marigold-deep: #dc9c09; /* main action on hover */
+  --color-terrace: #2f5d4a; /* hills and positive states */
+  --color-brick: #b42318; /* errors only */
+}
+
+body {
+  background: var(--color-snow);
+  color: var(--color-asphalt);
+}
+
+/* Shared classes, so future pages look the same. */
+@layer components {
+  .btn-primary {
+    @apply flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-marigold px-6 text-base font-bold text-asphalt transition hover:bg-marigold-deep active:translate-y-px;
+  }
+
+  .text-link {
+    @apply rounded-sm font-semibold text-asphalt underline decoration-marigold decoration-2 underline-offset-4 hover:decoration-asphalt;
+  }
+
+  .text-input {
+    @apply min-h-13 w-full rounded-xl border border-line bg-white px-4 text-base text-asphalt shadow-xs transition placeholder:text-slate/80 hover:border-slate focus:border-asphalt focus:ring-4 focus:ring-marigold/40 focus:outline-none;
+  }
+
+  .text-input[aria-invalid="true"] {
+    @apply border-brick bg-brick/5;
+  }
+}
+
+/* Keyboard focus outline for links and buttons. */
+:where(a, button):focus-visible {
+  outline: 2px solid var(--color-asphalt);
+  outline-offset: 3px;
+}
+
+/* Artwork animation: the road line draws once, then the markers appear. */
+.road-reveal {
+  stroke-dasharray: 1;
+  animation: road-draw 1.8s ease-out both;
+}
+
+.road-marker {
+  animation: marker-in 0.5s ease-out both;
+}
+
+@keyframes road-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes marker-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Respect the "reduce motion" system setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .road-reveal,
+  .road-marker {
+    animation: none !important;
+    transition: none !important;
+  }
+}
