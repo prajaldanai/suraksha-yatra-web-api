@@ -1,23 +1,12 @@
-import "reflect-metadata";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classValidatorResolver } from "@hookform/resolvers/class-validator";
+import { getErrors } from "./get-errors";
 import { LoginDto } from "../lib/dto/login.dto";
 
-// Uses the same resolver as the form, so we test the messages the user sees.
-const resolver = classValidatorResolver(LoginDto);
-
-async function getErrors(email: string, password: string) {
-  const result = await resolver({ email, password }, undefined, {
-    fields: {},
-    shouldUseNativeValidation: false,
-  });
-  const errors = result.errors as Record<string, { message?: string } | undefined>;
-  return { email: errors.email?.message, password: errors.password?.message };
-}
+const check = (email: string, password: string) => getErrors(LoginDto, { email, password });
 
 test("empty fields are required", async () => {
-  assert.deepEqual(await getErrors("", ""), {
+  assert.deepEqual(await check("", ""), {
     email: "Email is required",
     password: "Password is required",
   });
@@ -25,19 +14,19 @@ test("empty fields are required", async () => {
 
 test("an email with the wrong format is rejected", async () => {
   for (const email of ["sita", "sita@", "sita@example", "@example.com"]) {
-    const errors = await getErrors(email, "secret123");
+    const errors = await check(email, "secret123");
     assert.equal(errors.email, "Enter a valid email address", email);
   }
 });
 
-test("a password with 5 characters is rejected", async () => {
-  const errors = await getErrors("sita@example.com", "12345");
-  assert.equal(errors.password, "Password must be at least 6 characters");
+test("the password must be 6 to 64 characters", async () => {
+  const short = await check("sita@example.com", "12345");
+  const long = await check("sita@example.com", "a".repeat(65));
+  assert.equal(short.password, "Password must be at least 6 characters");
+  assert.equal(long.password, "Password must be at most 64 characters");
 });
 
-test("a valid email and a 6 character password pass", async () => {
-  assert.deepEqual(await getErrors("sita@example.com", "123456"), {
-    email: undefined,
-    password: undefined,
-  });
+test("valid values pass at both limits", async () => {
+  assert.deepEqual(await check("sita@example.com", "123456"), {});
+  assert.deepEqual(await check("sita@example.com", "a".repeat(64)), {});
 });

@@ -1,0 +1,12 @@
+{
+  "name": "suraksha-yatra",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --names backend,frontend,browser --prefix-colors green,yellow,cyan \"npm:dev:backend\" \"npm:dev:frontend\" \"node scripts/open-login.mjs\"",
+    "dev:backend": "npm run start:dev --prefix suraksha-yatra-backend",
+    "dev:frontend": "npm run dev --prefix suraksha-yatra-frontend -- -p 3000"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

@@ -1,24 +1,19 @@
-import type { Metadata } from "next";
-import { Bricolage_Grotesque, Noto_Sans_Devanagari, Public_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Anek_Devanagari, Anek_Latin } from "next/font/google";
 import "./globals.css";
 
-// Body text
-const publicSans = Public_Sans({
-  variable: "--font-public-sans",
+// One type family for two scripts. "wdth" is the width axis used by .headline.
+const anekLatin = Anek_Latin({
+  variable: "--font-anek-latin",
   subsets: ["latin"],
+  axes: ["wdth"],
 });
 
-// Headings
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-});
-
-// Nepali brand name
-const devanagari = Noto_Sans_Devanagari({
-  variable: "--font-devanagari",
+const anekDevanagari = Anek_Devanagari({
+  variable: "--font-anek-devanagari",
   subsets: ["devanagari"],
-  weight: "500",
+  weight: "800", // one weight only: the full family is over 700 KB
+  preload: false, // used for a few words only
 });
 
 export const metadata: Metadata = {
@@ -26,11 +21,14 @@ export const metadata: Metadata = {
   description: "Community road incident reporting and travel safety for Nepal.",
 };
 
+export const viewport: Viewport = { themeColor: "#ffb81c" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${publicSans.variable} ${bricolage.variable} ${devanagari.variable} antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${anekLatin.variable} ${anekDevanagari.variable} antialiased`}
     >
       <body className="font-sans">{children}</body>
     </html>

@@ -5,6 +5,8 @@ import "reflect-metadata";
 import { classValidatorResolver } from "@hookform/resolvers/class-validator";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
+import { useRoadProgress } from "@/components/auth/AuthStage";
+import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/ui/PasswordField";
 import { TextField } from "@/components/ui/TextField";
 import { LoginDto } from "@/lib/dto/login.dto";
@@ -16,11 +18,17 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, touchedFields, dirtyFields },
   } = useForm<LoginDto>({
     resolver,
+    mode: "onTouched", // check a field when the visitor leaves it, then on every change
     defaultValues: { email: "", password: "" },
   });
+
+  // A field is finished when it was filled in, left, and has no error.
+  const isDone = (field: keyof LoginDto) =>
+    Boolean(touchedFields[field] && dirtyFields[field] && !errors[field]);
+  useRoadProgress(Number(isDone("email")) + Number(isDone("password")), 2);
 
   // Runs only when every rule passes. The backend is connected in a later sprint.
   function onValidSubmit() {
@@ -28,35 +36,37 @@ export function LoginForm() {
   }
 
   return (
-    // noValidate turns off the browser's popups so only our messages are shown.
-    <form noValidate onSubmit={handleSubmit(onValidSubmit)} className="flex flex-col gap-5">
+    // noValidate: only our own messages are shown.
+    // method="post": keeps the password out of the address bar if JavaScript has not loaded yet.
+    <form noValidate method="post" onSubmit={handleSubmit(onValidSubmit)}>
       <TextField
-        id="email"
+        id="login-email"
         label="Email address"
         type="email"
         autoComplete="email"
         placeholder="you@example.com"
         error={errors.email?.message}
+        valid={isDone("email")}
         {...register("email")}
       />
 
       <PasswordField
-        id="password"
+        id="login-password"
         label="Password"
         autoComplete="current-password"
-        placeholder="Enter your password"
         error={errors.password?.message}
+        valid={isDone("password")}
         {...register("password")}
       />
 
-      <Link href="/forgot-password" className="text-link -mt-1 self-end text-sm">
-        Forgot password?
-      </Link>
-
-      <button type="submit" className="btn-primary">
-        Sign in
-        <span aria-hidden="true">→</span>
-      </button>
+      <div className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-4 short:mt-2">
+        <Button type="submit" className="w-full sm:w-auto sm:min-w-52">
+          Sign in
+        </Button>
+        <Link href="/forgot-password" className="text-link py-2">
+          Forgot password?
+        </Link>
+      </div>
     </form>
   );
 }
