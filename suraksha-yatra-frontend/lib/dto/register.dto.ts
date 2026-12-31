@@ -24,4 +24,5 @@ export class RegisterDto {
   @MatchesField("password", { message: "Passwords do not match" })
   @IsNotEmpty({ message: "Confirm your password" })
   confirmPassword!: string;
+  //complete code 
 }
